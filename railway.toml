@@ -1,0 +1,23 @@
+[build]
+builder = "nixpacks"
+buildCommand = "npm run build"
+
+[deploy]
+startCommand = "npm run start"
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3
+
+[[cron]]
+name = "ingest-wire-services"
+schedule = "*/15 * * * *"
+command = "curl -s -X POST http://localhost:3000/api/cron/ingest-wires"
+
+[[cron]]
+name = "send-followups"
+schedule = "0 9 * * *"
+command = "curl -s -X POST http://localhost:3000/api/campaign/followup-day3 && curl -s -X POST http://localhost:3000/api/campaign/followup-day5"
+
+[[cron]]
+name = "send-results-reports"
+schedule = "0 10 * * *"
+command = "curl -s -X POST http://localhost:3000/api/campaign/report"
